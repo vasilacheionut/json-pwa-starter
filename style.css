@@ -393,7 +393,6 @@ body:not(.theme-light) .rule-label code {
   font-weight: 700;
 }
 
-/* Culori 1/4 = Verde (standard) */
 .pill-colors-count.colors-level-1 {
   background-color: #dcfce7;
   color: #166534;
@@ -406,7 +405,6 @@ body:not(.theme-light) .pill-colors-count.colors-level-1 {
   border: 1px solid #166534;
 }
 
-/* Culori 2/4 = Galben */
 .pill-colors-count.colors-level-2 {
   background-color: #fef9c3;
   color: #854d0e;
@@ -419,7 +417,6 @@ body:not(.theme-light) .pill-colors-count.colors-level-2 {
   border: 1px solid #a16207;
 }
 
-/* Culori 3/4 = Albastru */
 .pill-colors-count.colors-level-3 {
   background-color: #dbeafe;
   color: #1e40af;
@@ -432,7 +429,6 @@ body:not(.theme-light) .pill-colors-count.colors-level-3 {
   border: 1px solid #1d4ed8;
 }
 
-/* Culori 4/4 = Roșu */
 .pill-colors-count.colors-level-4 {
   background-color: #fee2e2;
   color: #991b1b;
@@ -506,12 +502,10 @@ body:not(.theme-light) .pill-colors-count.colors-level-4 {
   color: var(--text-muted);
 }
 
-/* Semnul + alb pe tema întunecată (dark) */
 body:not(.theme-light) .plus-sign {
   color: #ffffff;
 }
 
-/* Row 1: Main & Euro Balls */
 .ball-main {
   width: 1.95rem;
   height: 1.95rem;
@@ -529,7 +523,6 @@ body:not(.theme-light) .plus-sign {
 .ball-IP { background-color: #9333ea; }
 .ball-II { background-color: #dc2626; }
 
-/* Row 2: Digit diff |c1 - c2| pentru numerele principale (mov) */
 .ball-digit-diff {
   width: 1.32rem;
   height: 1.32rem;
@@ -550,7 +543,6 @@ body:not(.theme-light) .ball-digit-diff {
   border: 1px solid #4c1d95;
 }
 
-/* Row 2 după +: Digit diff |c1 - c2| pentru numerele Euro (teal / cyan-verde) */
 .ball-euro-digit-diff {
   width: 1.32rem;
   height: 1.32rem;
@@ -571,7 +563,6 @@ body:not(.theme-light) .ball-euro-digit-diff {
   border: 1px solid #0f766e;
 }
 
-/* Row 3 & Row 4: Centered between adjacent numbers */
 .ball-adj-diff {
   width: 1.36rem;
   height: 1.36rem;
@@ -644,7 +635,7 @@ body:not(.theme-light) .ball-edge-diff {
 }
 
 .panel-card h2 {
-  margin: 0 0 0.6rem 0;
+  margin: 0 0 0.5rem 0;
   font-size: 1.02rem;
 }
 
@@ -809,20 +800,50 @@ body:not(.theme-light) .dist-label {
 }
 
 /* Generator & JSON */
-.gen-controls, .json-actions {
-  display: flex;
-  flex-wrap: wrap;
+.gen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  margin-bottom: 0.25rem;
-  align-items: center;
+  margin-top: 0.5rem;
+  margin-bottom: 0.55rem;
 }
 
-.gen-controls select {
+.gen-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.gen-field select,
+.gen-pool-label input {
   background-color: var(--bg-surface-2);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 0.35rem 0.5rem;
+  padding: 0.38rem 0.5rem;
+  font-size: 0.8rem;
+  width: 100%;
+}
+
+.gen-pool-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.gen-actions,
+.json-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
 }
 
 .primary-btn {
@@ -864,7 +885,7 @@ body:not(.theme-light) .dist-label {
 
 .muted {
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
 /* Bottom Navigation mereu fixă și complet vizibilă pe lățimea ecranului */
