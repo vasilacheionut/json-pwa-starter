@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta id="viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Eurojackpot PWA</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
@@ -23,7 +23,7 @@
     </div>
   </div>
 
-  <!-- Bara de filtrare sticky / atașată sub antet (activă în tab-ul Extrageri) -->
+  <!-- Bara de filtrare atașată fix sub bara de sus la scroll (activă în tab-ul Extrageri) -->
   <div id="extrageri-sticky-bar" class="extrageri-sticky-bar is-visible">
     <div class="extrageri-sticky-inner">
       <div class="filter-bar">
@@ -78,6 +78,7 @@
           <h2>Panou 50 Numere (1–50)</h2>
           <span id="matrix-scope-label" class="muted">Toate extragerile</span>
         </div>
+        <p class="muted matrix-note">Frecvența de apariție (<code>×</code>) în setul de extrageri selectat.</p>
         <div id="numbers-50-grid" class="numbers-50-grid"></div>
       </div>
 
