@@ -1,11 +1,14 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v12';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v12';
-const STORAGE_KEY_THEME = 'ej_theme_v12';
-const STORAGE_KEY_FILTERS = 'ej_filters_state_v12';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v13';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v13';
+const STORAGE_KEY_THEME = 'ej_theme_v13';
+const STORAGE_KEY_FILTERS = 'ej_filters_state_v13';
+const STORAGE_KEY_GENERATOR = 'ej_generator_state_v13';
 
 let allDraws = [];
 let filteredDraws = [];
+let lastGeneratedCombos = [];
 let filtersRestored = false;
+let generatorRestored = false;
 
 const FILTER_RULE_IDS = [
   { key: 'culori', opId: 'f-culori-op', valId: 'f-culori-val' },
@@ -25,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', syncFixedBarsOffset);
   initUIControls();
   initFilterModal();
+  initGeneratorControls();
   initTabs();
   renderNumbers50Panel([]);
   renderParityLegend();
@@ -83,10 +87,64 @@ function initUIControls() {
 
   document.getElementById('btn-reset-filter').addEventListener('click', resetAllFilters);
 
-  document.getElementById('btn-generate').addEventListener('click', runGenerator);
   document.getElementById('btn-reload-json').addEventListener('click', () => loadDraws(true));
   document.getElementById('btn-export-json').addEventListener('click', exportJsonFile);
   document.getElementById('json-file-input').addEventListener('change', importJsonFile);
+}
+
+function initGeneratorControls() {
+  const ids = ['gen-count', 'gen-pi-rule', 'gen-half-rule', 'gen-colors-rule', 'gen-pool-input'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('change', saveGeneratorState);
+      if (el.tagName === 'INPUT') {
+        el.addEventListener('input', saveGeneratorState);
+      }
+    }
+  });
+
+  document.getElementById('btn-generate').addEventListener('click', () => {
+    saveGeneratorState();
+    runGenerator();
+  });
+
+  document.getElementById('btn-copy-generated').addEventListener('click', copyGeneratedCombos);
+}
+
+function saveGeneratorState() {
+  const state = {
+    count: document.getElementById('gen-count').value,
+    piRule: document.getElementById('gen-pi-rule').value,
+    halfRule: document.getElementById('gen-half-rule').value,
+    colorsRule: document.getElementById('gen-colors-rule').value,
+    pool: document.getElementById('gen-pool-input').value
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY_GENERATOR, JSON.stringify(state));
+  } catch (err) {
+    console.error('Nu s-a putut salva starea generatorului:', err);
+  }
+}
+
+function restoreGeneratorStateOnce() {
+  if (generatorRestored) return;
+  generatorRestored = true;
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_GENERATOR);
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    if (!state || typeof state !== 'object') return;
+
+    if (state.count) document.getElementById('gen-count').value = state.count;
+    if (state.piRule) document.getElementById('gen-pi-rule').value = state.piRule;
+    if (state.halfRule) document.getElementById('gen-half-rule').value = state.halfRule;
+    if (state.colorsRule) document.getElementById('gen-colors-rule').value = state.colorsRule;
+    if (typeof state.pool === 'string') document.getElementById('gen-pool-input').value = state.pool;
+  } catch (err) {
+    console.error('Nu s-a putut restaura starea generatorului:', err);
+  }
 }
 
 function saveFiltersState() {
@@ -351,6 +409,7 @@ function onDataReady() {
   updateSummaryBar();
   populateYearFilter();
   restoreFiltersStateOnce();
+  restoreGeneratorStateOnce();
   applyFilters();
   renderDemoCard();
   runGenerator();
@@ -656,33 +715,131 @@ function renderDigitDistanceGroups() {
   }).join('');
 }
 
+function parsePoolNumbers(rawText) {
+  if (!rawText || !rawText.trim()) return [];
+  const parts = rawText.split(/[\s,;]+/);
+  const nums = [];
+  const seen = new Set();
+
+  parts.forEach(p => {
+    const n = parseInt(p, 10);
+    if (!Number.isNaN(n) && n >= 1 && n <= 50 && !seen.has(n)) {
+      seen.add(n);
+      nums.push(n);
+    }
+  });
+
+  return nums.sort((a, b) => a - b);
+}
+
+function isDuplicateDrawCombo(mainCombo) {
+  const key = mainCombo.join(',');
+  return allDraws.some(d => [...d.mainNumbers].sort((a, b) => a - b).join(',') === key);
+}
+
+function matchesGeneratorFilters(mainCombo, piRule, halfRule, colorsRule) {
+  const evens = mainCombo.filter(n => n % 2 === 0).length;
+  if (piRule === 'balanced' && !(evens === 2 || evens === 3)) return false;
+  if (piRule === '2p3i' && evens !== 2) return false;
+  if (piRule === '3p2i' && evens !== 3) return false;
+
+  const low = mainCombo.filter(n => n <= 25).length;
+  if (halfRule === 'balanced' && !(low === 2 || low === 3)) return false;
+
+  if (colorsRule !== 'any') {
+    const targetColors = parseInt(colorsRule, 10);
+    const cats = new Set(mainCombo.map(n => analyzeNumber(n).category));
+    if (cats.size !== targetColors) return false;
+  }
+
+  return true;
+}
+
+function pickFromPoolOrAll(k, pool) {
+  if (pool.length >= k) {
+    const copy = [...pool];
+    const picked = [];
+    while (picked.length < k && copy.length > 0) {
+      const idx = Math.floor(Math.random() * copy.length);
+      picked.push(copy.splice(idx, 1)[0]);
+    }
+    return picked.sort((a, b) => a - b);
+  }
+
+  if (pool.length > 0 && pool.length < k) {
+    const set = new Set(pool);
+    while (set.size < k) {
+      set.add(Math.floor(Math.random() * 50) + 1);
+    }
+    return [...set].sort((a, b) => a - b);
+  }
+
+  return pickUniqueRandom(k, 50);
+}
+
 function runGenerator() {
   const count = parseInt(document.getElementById('gen-count').value, 10) || 5;
   const piRule = document.getElementById('gen-pi-rule').value;
+  const halfRule = document.getElementById('gen-half-rule').value;
+  const colorsRule = document.getElementById('gen-colors-rule').value;
+  const pool = parsePoolNumbers(document.getElementById('gen-pool-input').value);
+  const statusEl = document.getElementById('gen-status');
+
   const results = [];
+  const generatedKeys = new Set();
 
   for (let i = 0; i < count; i++) {
     let main = [];
-    let valid = false;
+    let found = false;
     let guard = 0;
 
-    while (!valid && guard < 200) {
+    while (!found && guard < 600) {
       guard++;
+      main = pickFromPoolOrAll(5, pool);
+      const comboKey = main.join(',');
+      if (generatedKeys.has(comboKey)) continue;
+      if (isDuplicateDrawCombo(main)) continue;
+      if (!matchesGeneratorFilters(main, piRule, halfRule, colorsRule)) continue;
+
+      generatedKeys.add(comboKey);
+      found = true;
+    }
+
+    if (!found) {
       main = pickUniqueRandom(5, 50);
-      const evens = main.filter(n => n % 2 === 0).length;
-      valid = piRule === 'any' || evens === 2 || evens === 3;
     }
 
     const euro = pickUniqueRandom(2, 12);
-    results.push({
+    const comboObj = {
       year: new Date().getFullYear(),
       date: `Varianta #${i + 1}`,
       mainNumbers: main,
       euroNumbers: euro
-    });
+    };
+    results.push(comboObj);
   }
 
+  lastGeneratedCombos = results;
   document.getElementById('generated-list').innerHTML = results.map(buildDrawCardHTML).join('');
+
+  if (statusEl) {
+    const poolInfo = pool.length > 0 ? ` · Bază: ${pool.length} nr.` : '';
+    statusEl.textContent = `${results.length} variante${poolInfo} · Fără duplicate din istoric`;
+  }
+}
+
+function copyGeneratedCombos() {
+  if (!lastGeneratedCombos.length) return;
+  const text = lastGeneratedCombos
+    .map(c => `${c.date}: ${c.mainNumbers.join(' - ')} + Euro ${c.euroNumbers.join(' - ')}`)
+    .join('\n');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      const statusEl = document.getElementById('gen-status');
+      if (statusEl) statusEl.textContent = 'Variante copiate în clipboard!';
+    }).catch(() => {});
+  }
 }
 
 function pickUniqueRandom(k, max) {
