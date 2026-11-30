@@ -8,30 +8,34 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b1220">
 </head>
-<body class="theme-dark zoom-on">
-  <header class="topbar">
-    <div class="topbar-title">Eurojackpot</div>
-    <div class="topbar-actions">
-      <button id="btn-zoom" class="top-btn active" type="button">Zoom: ON</button>
-      <button id="btn-theme" class="top-btn" type="button">Temă: Întunecat</button>
-    </div>
-  </header>
+<body class="theme-dark zoom-off">
+  <div id="fixed-top-stack" class="fixed-top-stack">
+    <header class="topbar">
+      <div class="topbar-title">Eurojackpot</div>
+      <div class="topbar-actions">
+        <button id="btn-zoom" class="top-btn" type="button">Zoom: OFF</button>
+        <button id="btn-theme" class="top-btn" type="button">Temă: Întunecat</button>
+      </div>
+    </header>
 
-  <div id="summary-bar" class="summary-bar">
-    Se încarcă istoricul extragerilor...
+    <div id="summary-bar" class="summary-bar">
+      Se încarcă istoricul extragerilor...
+    </div>
   </div>
 
   <main id="app-main">
     <!-- TAB 1: EXTRAGERI -->
     <section id="tab-extrageri" class="tab-view active">
-      <div class="filter-bar">
-        <select id="year-filter" aria-label="Filtrează după an">
-          <option value="all">Toți anii</option>
-        </select>
-        <input id="number-filter" type="number" min="1" max="50" placeholder="Caută nr. (1-50)">
-        <button id="btn-reset-filter" type="button" class="secondary-btn">Reset</button>
+      <div class="sticky-filter-wrap">
+        <div class="filter-bar">
+          <select id="year-filter" aria-label="Filtrează după an">
+            <option value="all">Toți anii</option>
+          </select>
+          <input id="number-filter" type="number" min="1" max="50" placeholder="Caută nr. (1-50)">
+          <button id="btn-reset-filter" type="button" class="secondary-btn">Reset</button>
+        </div>
+        <div id="filtered-info" class="filtered-info"></div>
       </div>
-      <div id="filtered-info" class="filtered-info"></div>
       <div id="draws-list" class="draws-list"></div>
     </section>
 
