@@ -1,13 +1,13 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v7';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v7';
-const STORAGE_KEY_THEME = 'ej_theme_v7';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v8';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v8';
+const STORAGE_KEY_THEME = 'ej_theme_v8';
 
 let allDraws = [];
 let filteredDraws = [];
 
 document.addEventListener('DOMContentLoaded', () => {
-  syncTopStackOffset();
-  window.addEventListener('resize', syncTopStackOffset);
+  syncFixedBarsOffset();
+  window.addEventListener('resize', syncFixedBarsOffset);
   initUIControls();
   initTabs();
   renderNumbers50Panel([]);
@@ -16,11 +16,21 @@ document.addEventListener('DOMContentLoaded', () => {
   loadDraws();
 });
 
-function syncTopStackOffset() {
-  const stack = document.getElementById('fixed-top-stack');
-  if (!stack) return;
-  const height = Math.ceil(stack.getBoundingClientRect().height);
-  document.documentElement.style.setProperty('--top-stack-height', `${height}px`);
+function syncFixedBarsOffset() {
+  const topStack = document.getElementById('fixed-top-stack');
+  const stickyBar = document.getElementById('extrageri-sticky-bar');
+
+  if (topStack) {
+    const topH = Math.ceil(topStack.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--top-stack-height', `${topH}px`);
+  }
+
+  if (stickyBar && stickyBar.classList.contains('is-visible')) {
+    const barH = Math.ceil(stickyBar.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--filter-bar-height', `${barH}px`);
+  } else {
+    document.documentElement.style.setProperty('--filter-bar-height', '0px');
+  }
 }
 
 function initUIControls() {
@@ -72,20 +82,29 @@ function applyTheme(theme) {
   const isLight = theme === 'light';
   document.body.classList.toggle('theme-light', isLight);
   btnTheme.textContent = isLight ? 'Temă: Luminos' : 'Temă: Întunecat';
-  requestAnimationFrame(syncTopStackOffset);
+  requestAnimationFrame(syncFixedBarsOffset);
 }
 
 function initTabs() {
   const navButtons = document.querySelectorAll('.nav-btn');
   const views = document.querySelectorAll('.tab-view');
+  const stickyBar = document.getElementById('extrageri-sticky-bar');
 
   navButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.tab;
+      const isExtrageri = targetId === 'tab-extrageri';
+
       navButtons.forEach(b => b.classList.toggle('active', b === btn));
       views.forEach(v => v.classList.toggle('active', v.id === targetId));
+
+      if (stickyBar) {
+        stickyBar.classList.toggle('is-visible', isExtrageri);
+      }
+      document.body.classList.toggle('no-extrageri-bar', !isExtrageri);
+
       window.scrollTo({ top: 0, behavior: 'instant' });
-      syncTopStackOffset();
+      requestAnimationFrame(syncFixedBarsOffset);
     });
   });
 }
@@ -121,7 +140,7 @@ function onDataReady() {
   applyFilters();
   renderDemoCard();
   runGenerator();
-  syncTopStackOffset();
+  requestAnimationFrame(syncFixedBarsOffset);
 }
 
 function updateSummaryBar() {
@@ -167,6 +186,7 @@ function applyFilters() {
 
   renderDrawsList(filteredDraws.slice(0, 120));
   renderNumbers50Panel(filteredDraws);
+  requestAnimationFrame(syncFixedBarsOffset);
 }
 
 function analyzeNumber(num) {
@@ -297,7 +317,7 @@ function renderNumbers50Panel(draws) {
     const { category } = analyzeNumber(n);
     html += `
       <div class="num50-cell">
-        <span class="ball-main ball-${category} sm-ball">${n}</span>
+        <span class="ball-main ball-${category} num50-ball">${n}</span>
         <span class="num50-freq">${freq[n]}×</span>
       </div>
     `;
