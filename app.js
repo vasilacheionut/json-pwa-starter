@@ -1,9 +1,11 @@
 const STORAGE_KEY_DRAWS = 'ej_draws_cache_v12';
 const STORAGE_KEY_ZOOM = 'ej_zoom_v12';
 const STORAGE_KEY_THEME = 'ej_theme_v12';
+const STORAGE_KEY_FILTERS = 'ej_filters_state_v12';
 
 let allDraws = [];
 let filteredDraws = [];
+let filtersRestored = false;
 
 const FILTER_RULE_IDS = [
   { key: 'culori', opId: 'f-culori-op', valId: 'f-culori-val' },
@@ -69,14 +71,93 @@ function initUIControls() {
     applyTheme(nextTheme);
   });
 
-  document.getElementById('year-filter').addEventListener('change', applyFilters);
-  document.getElementById('number-filter').addEventListener('input', applyFilters);
+  document.getElementById('year-filter').addEventListener('change', () => {
+    saveFiltersState();
+    applyFilters();
+  });
+
+  document.getElementById('number-filter').addEventListener('input', () => {
+    saveFiltersState();
+    applyFilters();
+  });
+
   document.getElementById('btn-reset-filter').addEventListener('click', resetAllFilters);
 
   document.getElementById('btn-generate').addEventListener('click', runGenerator);
   document.getElementById('btn-reload-json').addEventListener('click', () => loadDraws(true));
   document.getElementById('btn-export-json').addEventListener('click', exportJsonFile);
   document.getElementById('json-file-input').addEventListener('change', importJsonFile);
+}
+
+function saveFiltersState() {
+  const year = document.getElementById('year-filter').value;
+  const number = document.getElementById('number-filter').value;
+  const modalRules = {};
+
+  FILTER_RULE_IDS.forEach(rule => {
+    const opEl = document.getElementById(rule.opId);
+    const valEl = document.getElementById(rule.valId);
+    modalRules[rule.key] = {
+      op: opEl ? opEl.value : '>=',
+      val: valEl ? valEl.value : ''
+    };
+  });
+
+  const state = {
+    year,
+    number,
+    modalRules
+  };
+
+  try {
+    localStorage.setItem(STORAGE_KEY_FILTERS, JSON.stringify(state));
+  } catch (err) {
+    console.error('Nu s-a putut salva starea filtrelor:', err);
+  }
+}
+
+function restoreFiltersStateOnce() {
+  if (filtersRestored) return;
+  filtersRestored = true;
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_FILTERS);
+    if (!raw) return;
+
+    const state = JSON.parse(raw);
+    if (!state || typeof state !== 'object') return;
+
+    const yearSelect = document.getElementById('year-filter');
+    if (state.year && [...yearSelect.options].some(o => o.value === String(state.year))) {
+      yearSelect.value = String(state.year);
+    }
+
+    const numInput = document.getElementById('number-filter');
+    if (typeof state.number === 'string') {
+      numInput.value = state.number;
+    }
+
+    if (state.modalRules && typeof state.modalRules === 'object') {
+      FILTER_RULE_IDS.forEach(rule => {
+        const savedRule = state.modalRules[rule.key];
+        if (!savedRule) return;
+
+        const opEl = document.getElementById(rule.opId);
+        const valEl = document.getElementById(rule.valId);
+
+        if (opEl && (savedRule.op === '>=' || savedRule.op === '<=')) {
+          opEl.value = savedRule.op;
+        }
+        if (valEl && typeof savedRule.val === 'string') {
+          valEl.value = savedRule.val;
+        }
+      });
+    }
+
+    updateFilterBadge();
+  } catch (err) {
+    console.error('Nu s-a putut restaura starea filtrelor:', err);
+  }
 }
 
 function initFilterModal() {
@@ -101,11 +182,13 @@ function initFilterModal() {
   btnClear.addEventListener('click', () => {
     clearModalFilterInputs();
     updateFilterBadge();
+    saveFiltersState();
     applyFilters();
   });
 
   btnApply.addEventListener('click', () => {
     updateFilterBadge();
+    saveFiltersState();
     applyFilters();
     modal.hidden = true;
   });
@@ -125,6 +208,7 @@ function resetAllFilters() {
   document.getElementById('number-filter').value = '';
   clearModalFilterInputs();
   updateFilterBadge();
+  localStorage.removeItem(STORAGE_KEY_FILTERS);
   applyFilters();
 }
 
@@ -266,6 +350,7 @@ async function loadDraws(forceNetwork = false) {
 function onDataReady() {
   updateSummaryBar();
   populateYearFilter();
+  restoreFiltersStateOnce();
   applyFilters();
   renderDemoCard();
   runGenerator();
