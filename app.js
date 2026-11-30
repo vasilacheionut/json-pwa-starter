@@ -1,6 +1,6 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v11';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v11';
-const STORAGE_KEY_THEME = 'ej_theme_v11';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v12';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v12';
+const STORAGE_KEY_THEME = 'ej_theme_v12';
 
 let allDraws = [];
 let filteredDraws = [];
@@ -400,6 +400,7 @@ function buildDrawCardHTML(draw) {
   mainInfo.forEach(info => { counts[info.category]++; });
 
   const activeCategories = Object.entries(counts).filter(([, count]) => count > 0);
+  const colorsLevel = Math.max(1, Math.min(4, activeCategories.length));
   const categoryPills = activeCategories
     .map(([cat, count]) => `<span class="pill-cat cat-${cat}">${count}${cat}</span>`)
     .join('');
@@ -454,7 +455,7 @@ function buildDrawCardHTML(draw) {
       <div class="card-header">
         <span class="card-date">${draw.date}</span>
         <div class="header-pills">
-          <span class="pill-colors-count">Culori ${activeCategories.length}/4</span>
+          <span class="pill-colors-count colors-level-${colorsLevel}">Culori ${activeCategories.length}/4</span>
           ${categoryPills}
           <span class="card-year">${draw.year}</span>
         </div>
