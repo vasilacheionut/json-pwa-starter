@@ -1,6 +1,6 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v9';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v9';
-const STORAGE_KEY_THEME = 'ej_theme_v9';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v10';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v10';
+const STORAGE_KEY_THEME = 'ej_theme_v10';
 
 let allDraws = [];
 let filteredDraws = [];
@@ -271,9 +271,9 @@ function buildDrawCardHTML(draw) {
     if (i < 4) row2Cells.push('<span></span>');
   }
   row2Cells.push('<span></span>');
-  row2Cells.push(`<span class="ball-digit-diff">${euroInfo[0].digitDiff}</span>`);
+  row2Cells.push(`<span class="ball-euro-digit-diff">${euroInfo[0].digitDiff}</span>`);
   row2Cells.push('<span></span>');
-  row2Cells.push(`<span class="ball-digit-diff">${euroInfo[1].digitDiff}</span>`);
+  row2Cells.push(`<span class="ball-euro-digit-diff">${euroInfo[1].digitDiff}</span>`);
 
   const row3Cells = [];
   for (let i = 0; i < 4; i++) {
