@@ -1,10 +1,10 @@
 {
-  "name": "Istoric Extrageri PWA",
-  "short_name": "ExtrageriPWA",
+  "name": "Eurojackpot PWA",
+  "short_name": "Eurojackpot",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#1e293b",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "icons": [
     {
       "src": "icon-192.png",
