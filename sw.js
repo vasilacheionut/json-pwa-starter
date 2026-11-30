@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eurojackpot-pwa-v4';
+const CACHE_NAME = 'eurojackpot-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
