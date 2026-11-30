@@ -30,10 +30,130 @@
         <select id="year-filter" aria-label="Filtrează după an">
           <option value="all">Toți anii</option>
         </select>
-        <input id="number-filter" type="number" min="1" max="50" placeholder="Caută nr. (1-50)">
+        <input id="number-filter" type="number" min="1" max="50" placeholder="Nr. (1-50)">
+        <button id="btn-open-filters" type="button" class="secondary-btn filter-trigger-btn">Filtre</button>
         <button id="btn-reset-filter" type="button" class="secondary-btn">Reset</button>
       </div>
       <div id="filtered-info" class="filtered-info"></div>
+    </div>
+  </div>
+
+  <!-- Dialog Filtre Avansate -->
+  <div id="filters-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="filters-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="filters-modal-title">Filtre Avansate Extrageri</h2>
+        <button id="btn-close-filters" type="button" class="modal-close-btn" aria-label="Închide">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="filter-group">
+          <div class="filter-group-title">Culori &amp; Paritate numere principale</div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label">Culori (1–4)</span>
+            <select id="f-culori-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-culori-val" type="number" min="1" max="4" placeholder="ex: 3" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label">P (Pare, 0–5)</span>
+            <select id="f-p-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-p-val" type="number" min="0" max="5" placeholder="ex: 2" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label">I (Impare, 0–5)</span>
+            <select id="f-i-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-i-val" type="number" min="0" max="5" placeholder="ex: 3" class="val-input">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Paritate cifre (0–5 numere)</div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label"><span class="pill-cat cat-PP">PP</span></span>
+            <select id="f-pp-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-pp-val" type="number" min="0" max="5" placeholder="ex: 1" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label"><span class="pill-cat cat-PI">PI</span></span>
+            <select id="f-pi-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-pi-val" type="number" min="0" max="5" placeholder="ex: 1" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label"><span class="pill-cat cat-IP">IP</span></span>
+            <select id="f-ip-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-ip-val" type="number" min="0" max="5" placeholder="ex: 1" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label"><span class="pill-cat cat-II">II</span></span>
+            <select id="f-ii-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-ii-val" type="number" min="0" max="5" placeholder="ex: 1" class="val-input">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Cele 3 linii de sub numere (cel puțin o bilă)</div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label">Linia 1 (<code>|c1−c2|</code>)</span>
+            <select id="f-l1-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-l1-val" type="number" min="0" max="9" placeholder="0–9" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label">Linia 2 (Alăturate)</span>
+            <select id="f-l2-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-l2-val" type="number" min="0" max="49" placeholder="0–49" class="val-input">
+          </div>
+
+          <div class="filter-rule-row">
+            <span class="rule-label">Linia 3 (Tranziții)</span>
+            <select id="f-l3-op" class="op-select">
+              <option value=">=">&gt;=</option>
+              <option value="<=">&lt;=</option>
+            </select>
+            <input id="f-l3-val" type="number" min="0" max="9" placeholder="0–9" class="val-input">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-clear-modal-filters" type="button" class="secondary-btn">Curăță</button>
+        <button id="btn-apply-modal-filters" type="button" class="primary-btn">Aplică filtre</button>
+      </div>
     </div>
   </div>
 
