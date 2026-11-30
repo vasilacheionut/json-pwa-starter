@@ -1,14 +1,28 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v10';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v10';
-const STORAGE_KEY_THEME = 'ej_theme_v10';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v11';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v11';
+const STORAGE_KEY_THEME = 'ej_theme_v11';
 
 let allDraws = [];
 let filteredDraws = [];
+
+const FILTER_RULE_IDS = [
+  { key: 'culori', opId: 'f-culori-op', valId: 'f-culori-val' },
+  { key: 'p', opId: 'f-p-op', valId: 'f-p-val' },
+  { key: 'i', opId: 'f-i-op', valId: 'f-i-val' },
+  { key: 'pp', opId: 'f-pp-op', valId: 'f-pp-val' },
+  { key: 'pi', opId: 'f-pi-op', valId: 'f-pi-val' },
+  { key: 'ip', opId: 'f-ip-op', valId: 'f-ip-val' },
+  { key: 'ii', opId: 'f-ii-op', valId: 'f-ii-val' },
+  { key: 'l1', opId: 'f-l1-op', valId: 'f-l1-val' },
+  { key: 'l2', opId: 'f-l2-op', valId: 'f-l2-val' },
+  { key: 'l3', opId: 'f-l3-op', valId: 'f-l3-val' }
+];
 
 document.addEventListener('DOMContentLoaded', () => {
   syncFixedBarsOffset();
   window.addEventListener('resize', syncFixedBarsOffset);
   initUIControls();
+  initFilterModal();
   initTabs();
   renderNumbers50Panel([]);
   renderParityLegend();
@@ -57,16 +71,98 @@ function initUIControls() {
 
   document.getElementById('year-filter').addEventListener('change', applyFilters);
   document.getElementById('number-filter').addEventListener('input', applyFilters);
-  document.getElementById('btn-reset-filter').addEventListener('click', () => {
-    document.getElementById('year-filter').value = 'all';
-    document.getElementById('number-filter').value = '';
-    applyFilters();
-  });
+  document.getElementById('btn-reset-filter').addEventListener('click', resetAllFilters);
 
   document.getElementById('btn-generate').addEventListener('click', runGenerator);
   document.getElementById('btn-reload-json').addEventListener('click', () => loadDraws(true));
   document.getElementById('btn-export-json').addEventListener('click', exportJsonFile);
   document.getElementById('json-file-input').addEventListener('change', importJsonFile);
+}
+
+function initFilterModal() {
+  const modal = document.getElementById('filters-modal');
+  const btnOpen = document.getElementById('btn-open-filters');
+  const btnClose = document.getElementById('btn-close-filters');
+  const btnApply = document.getElementById('btn-apply-modal-filters');
+  const btnClear = document.getElementById('btn-clear-modal-filters');
+
+  btnOpen.addEventListener('click', () => {
+    modal.hidden = false;
+  });
+
+  btnClose.addEventListener('click', () => {
+    modal.hidden = true;
+  });
+
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.hidden = true;
+  });
+
+  btnClear.addEventListener('click', () => {
+    clearModalFilterInputs();
+    updateFilterBadge();
+    applyFilters();
+  });
+
+  btnApply.addEventListener('click', () => {
+    updateFilterBadge();
+    applyFilters();
+    modal.hidden = true;
+  });
+}
+
+function clearModalFilterInputs() {
+  FILTER_RULE_IDS.forEach(rule => {
+    const opEl = document.getElementById(rule.opId);
+    const valEl = document.getElementById(rule.valId);
+    if (opEl) opEl.value = '>=';
+    if (valEl) valEl.value = '';
+  });
+}
+
+function resetAllFilters() {
+  document.getElementById('year-filter').value = 'all';
+  document.getElementById('number-filter').value = '';
+  clearModalFilterInputs();
+  updateFilterBadge();
+  applyFilters();
+}
+
+function getActiveAdvancedRules() {
+  const rules = {};
+  let activeCount = 0;
+
+  FILTER_RULE_IDS.forEach(rule => {
+    const op = document.getElementById(rule.opId).value;
+    const raw = document.getElementById(rule.valId).value.trim();
+    if (raw !== '') {
+      const num = Number(raw);
+      if (!Number.isNaN(num)) {
+        rules[rule.key] = { op, val: num };
+        activeCount++;
+      }
+    }
+  });
+
+  return { rules, activeCount };
+}
+
+function updateFilterBadge() {
+  const { activeCount } = getActiveAdvancedRules();
+  const btn = document.getElementById('btn-open-filters');
+  if (!btn) return;
+
+  if (activeCount > 0) {
+    btn.textContent = `Filtre (${activeCount})`;
+    btn.classList.add('has-filters');
+  } else {
+    btn.textContent = 'Filtre';
+    btn.classList.remove('has-filters');
+  }
+}
+
+function compareOp(actual, op, target) {
+  return op === '<=' ? actual <= target : actual >= target;
 }
 
 function applyZoom(isOn) {
@@ -203,17 +299,75 @@ function populateYearFilter() {
   }
 }
 
+function getDrawMetrics(draw) {
+  const main = draw.mainNumbers;
+  const infoList = main.map(analyzeNumber);
+
+  const counts = { PP: 0, PI: 0, IP: 0, II: 0 };
+  infoList.forEach(info => { counts[info.category]++; });
+
+  const colorsCount = Object.values(counts).filter(c => c > 0).length;
+  const pCount = main.filter(n => n % 2 === 0).length;
+  const iCount = main.length - pCount;
+
+  const line1 = infoList.map(info => info.digitDiff);
+  const line2 = [];
+  const line3 = [];
+  for (let i = 0; i < 4; i++) {
+    line2.push(Math.abs(main[i + 1] - main[i]));
+    line3.push(Math.abs(infoList[i].c2 - infoList[i + 1].c1));
+  }
+
+  return {
+    culori: colorsCount,
+    p: pCount,
+    i: iCount,
+    pp: counts.PP,
+    pi: counts.PI,
+    ip: counts.IP,
+    ii: counts.II,
+    line1,
+    line2,
+    line3
+  };
+}
+
+function matchesAdvancedRules(draw, rules) {
+  const entries = Object.entries(rules);
+  if (!entries.length) return true;
+
+  const m = getDrawMetrics(draw);
+
+  for (const [key, { op, val }] of entries) {
+    if (key === 'l1') {
+      if (!m.line1.some(v => compareOp(v, op, val))) return false;
+    } else if (key === 'l2') {
+      if (!m.line2.some(v => compareOp(v, op, val))) return false;
+    } else if (key === 'l3') {
+      if (!m.line3.some(v => compareOp(v, op, val))) return false;
+    } else {
+      if (!compareOp(m[key], op, val)) return false;
+    }
+  }
+
+  return true;
+}
+
 function applyFilters() {
   const yearVal = document.getElementById('year-filter').value;
   const numVal = parseInt(document.getElementById('number-filter').value, 10);
+  const { rules, activeCount } = getActiveAdvancedRules();
 
   filteredDraws = allDraws.filter(draw => {
     const matchYear = yearVal === 'all' || String(draw.year) === yearVal;
     const matchNum = Number.isNaN(numVal) || draw.mainNumbers.includes(numVal);
-    return matchYear && matchNum;
+    const matchAdv = matchesAdvancedRules(draw, rules);
+    return matchYear && matchNum && matchAdv;
   });
 
-  document.getElementById('filtered-info').textContent = `Afișate: ${filteredDraws.length} din ${allDraws.length} extrageri`;
+  const advSuffix = activeCount > 0 ? ` · ${activeCount} filtru avansat` : '';
+  document.getElementById('filtered-info').textContent =
+    `Afișate: ${filteredDraws.length} din ${allDraws.length} extrageri${advSuffix}`;
   document.getElementById('matrix-scope-label').textContent =
     yearVal === 'all' ? `Toate (${filteredDraws.length})` : `Anul ${yearVal} (${filteredDraws.length})`;
 
