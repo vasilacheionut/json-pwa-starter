@@ -387,19 +387,62 @@ body:not(.theme-light) .rule-label code {
 }
 
 .pill-colors-count {
-  background-color: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
   border-radius: 999px;
   padding: 0.12rem 0.45rem;
   font-size: 0.68rem;
   font-weight: 700;
 }
 
-body:not(.theme-light) .pill-colors-count {
+/* Culori 1/4 = Verde (standard) */
+.pill-colors-count.colors-level-1 {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+body:not(.theme-light) .pill-colors-count.colors-level-1 {
   background-color: #133b2e;
   color: #4ade80;
   border: 1px solid #166534;
+}
+
+/* Culori 2/4 = Galben */
+.pill-colors-count.colors-level-2 {
+  background-color: #fef9c3;
+  color: #854d0e;
+  border: 1px solid #fde047;
+}
+
+body:not(.theme-light) .pill-colors-count.colors-level-2 {
+  background-color: #3d3308;
+  color: #facc15;
+  border: 1px solid #a16207;
+}
+
+/* Culori 3/4 = Albastru */
+.pill-colors-count.colors-level-3 {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+body:not(.theme-light) .pill-colors-count.colors-level-3 {
+  background-color: #172554;
+  color: #60a5fa;
+  border: 1px solid #1d4ed8;
+}
+
+/* Culori 4/4 = Roșu */
+.pill-colors-count.colors-level-4 {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+body:not(.theme-light) .pill-colors-count.colors-level-4 {
+  background-color: #3f1518;
+  color: #f87171;
+  border: 1px solid #b91c1c;
 }
 
 .pill-cat {
