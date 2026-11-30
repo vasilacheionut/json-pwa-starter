@@ -7,7 +7,6 @@
   --text-muted: #94a3b8;
   --summary-bg: #0f172a;
   --accent-green: #22c55e;
-  --zoom-scale: 1;
   --top-stack-height: 76px;
   --filter-bar-height: 62px;
 }
@@ -21,14 +20,6 @@ body.theme-light {
   --text-muted: #475569;
   --summary-bg: #e2e8f0;
   --accent-green: #15803d;
-}
-
-body.zoom-on {
-  --zoom-scale: 1.08;
-}
-
-body.zoom-off {
-  --zoom-scale: 1;
 }
 
 * {
@@ -46,6 +37,17 @@ body {
   font-size: 14px;
   background-color: var(--bg-page);
   color: var(--text-main);
+}
+
+/* Control gesturi cu degetele: ON = permite zoom liber, OFF = blochează zoom-ul prin gesturi */
+body.zoom-on,
+body.zoom-on * {
+  touch-action: auto;
+}
+
+body.zoom-off,
+body.zoom-off * {
+  touch-action: pan-y;
 }
 
 body {
@@ -181,14 +183,12 @@ body:not(.theme-light) .top-btn.active {
   color: var(--text-muted);
 }
 
-/* Container principal scalabil prin Zoom ON / OFF */
+/* Container principal */
 #app-main {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
   padding: 0.55rem 0.65rem 0.75rem 0.65rem;
-  transform: scale(var(--zoom-scale));
-  transform-origin: top center;
 }
 
 .tab-view {
@@ -431,6 +431,11 @@ body:not(.theme-light) .ball-edge-diff {
   font-size: 1.02rem;
 }
 
+.matrix-note {
+  margin: -0.25rem 0 0.55rem 0;
+  font-size: 0.75rem;
+}
+
 .guide-list {
   margin: 0;
   padding-left: 1.1rem;
@@ -659,7 +664,6 @@ body:not(.theme-light) .dist-label {
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-color);
   box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.08);
-  transform: none;
 }
 
 .nav-btn {
