@@ -1,11 +1,13 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v6';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v6';
-const STORAGE_KEY_THEME = 'ej_theme_v6';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v7';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v7';
+const STORAGE_KEY_THEME = 'ej_theme_v7';
 
 let allDraws = [];
 let filteredDraws = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+  syncTopStackOffset();
+  window.addEventListener('resize', syncTopStackOffset);
   initUIControls();
   initTabs();
   renderNumbers50Panel([]);
@@ -13,6 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
   renderDigitDistanceGroups();
   loadDraws();
 });
+
+function syncTopStackOffset() {
+  const stack = document.getElementById('fixed-top-stack');
+  if (!stack) return;
+  const height = Math.ceil(stack.getBoundingClientRect().height);
+  document.documentElement.style.setProperty('--top-stack-height', `${height}px`);
+}
 
 function initUIControls() {
   const btnZoom = document.getElementById('btn-zoom');
@@ -63,6 +72,7 @@ function applyTheme(theme) {
   const isLight = theme === 'light';
   document.body.classList.toggle('theme-light', isLight);
   btnTheme.textContent = isLight ? 'Temă: Luminos' : 'Temă: Întunecat';
+  requestAnimationFrame(syncTopStackOffset);
 }
 
 function initTabs() {
@@ -75,6 +85,7 @@ function initTabs() {
       navButtons.forEach(b => b.classList.toggle('active', b === btn));
       views.forEach(v => v.classList.toggle('active', v.id === targetId));
       window.scrollTo({ top: 0, behavior: 'instant' });
+      syncTopStackOffset();
     });
   });
 }
@@ -110,6 +121,7 @@ function onDataReady() {
   applyFilters();
   renderDemoCard();
   runGenerator();
+  syncTopStackOffset();
 }
 
 function updateSummaryBar() {
