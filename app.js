@@ -1,6 +1,6 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v4';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v4';
-const STORAGE_KEY_THEME = 'ej_theme_v4';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v6';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v6';
+const STORAGE_KEY_THEME = 'ej_theme_v6';
 
 let allDraws = [];
 let filteredDraws = [];
@@ -18,7 +18,7 @@ function initUIControls() {
   const btnZoom = document.getElementById('btn-zoom');
   const btnTheme = document.getElementById('btn-theme');
 
-  const zoomOn = localStorage.getItem(STORAGE_KEY_ZOOM) !== 'off';
+  const zoomOn = localStorage.getItem(STORAGE_KEY_ZOOM) === 'on';
   applyZoom(zoomOn);
 
   btnZoom.addEventListener('click', () => {
@@ -53,6 +53,7 @@ function initUIControls() {
 function applyZoom(isOn) {
   const btnZoom = document.getElementById('btn-zoom');
   document.body.classList.toggle('zoom-on', isOn);
+  document.body.classList.toggle('zoom-off', !isOn);
   btnZoom.classList.toggle('active', isOn);
   btnZoom.textContent = isOn ? 'Zoom: ON' : 'Zoom: OFF';
 }
@@ -73,6 +74,7 @@ function initTabs() {
       const targetId = btn.dataset.tab;
       navButtons.forEach(b => b.classList.toggle('active', b === btn));
       views.forEach(v => v.classList.toggle('active', v.id === targetId));
+      window.scrollTo({ top: 0, behavior: 'instant' });
     });
   });
 }
@@ -188,7 +190,6 @@ function buildDrawCardHTML(draw) {
   const lowCount = main.filter(n => n <= 25).length;
   const highCount = main.length - lowCount;
 
-  // Rândul 1: 5 numere principale + gap-uri + '+' + 2 numere Euro
   const row1Cells = [];
   for (let i = 0; i < 5; i++) {
     row1Cells.push(`<span class="ball-main ball-${mainInfo[i].category}">${main[i]}</span>`);
@@ -199,7 +200,6 @@ function buildDrawCardHTML(draw) {
   row1Cells.push('<span></span>');
   row1Cells.push(`<span class="ball-main ball-${euroInfo[1].category}">${euro[1]}</span>`);
 
-  // Rândul 2: Distanța |c1 - c2| sub fiecare număr
   const row2Cells = [];
   for (let i = 0; i < 5; i++) {
     row2Cells.push(`<span class="ball-digit-diff">${mainInfo[i].digitDiff}</span>`);
@@ -210,19 +210,17 @@ function buildDrawCardHTML(draw) {
   row2Cells.push('<span></span>');
   row2Cells.push(`<span class="ball-digit-diff">${euroInfo[1].digitDiff}</span>`);
 
-  // Rândul 3: 4 bile albastre centrate între numerele 5 + 1 bilă aurie centrată între cele 2 Euro
   const row3Cells = [];
   for (let i = 0; i < 4; i++) {
     row3Cells.push('<span></span>');
     row3Cells.push(`<span class="ball-adj-diff">${Math.abs(main[i + 1] - main[i])}</span>`);
   }
-  row3Cells.push('<span></span>'); // sub nr 5
-  row3Cells.push('<span></span>'); // sub '+'
-  row3Cells.push('<span></span>'); // sub euro 1
-  row3Cells.push(`<span class="ball-euro-diff">${Math.abs(euro[1] - euro[0])}</span>`); // centrat între cele 2 Euro
-  row3Cells.push('<span></span>'); // sub euro 2
+  row3Cells.push('<span></span>');
+  row3Cells.push('<span></span>');
+  row3Cells.push('<span></span>');
+  row3Cells.push(`<span class="ball-euro-diff">${Math.abs(euro[1] - euro[0])}</span>`);
+  row3Cells.push('<span></span>');
 
-  // Rândul 4: 4 bile portocalii centrate între numerele 5 (tranziție cifre marginale)
   const row4Cells = [];
   for (let i = 0; i < 4; i++) {
     row4Cells.push('<span></span>');
