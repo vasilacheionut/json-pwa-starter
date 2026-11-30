@@ -144,7 +144,7 @@ body {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 0.75rem 0.8rem;
+  padding: 0.75rem 0.7rem;
 }
 
 .card-header {
@@ -215,32 +215,38 @@ body {
   color: var(--text-main);
 }
 
-/* 4-Row Grid inside Card */
+/* 15-Column Centered Grid inside Card */
 .balls-matrix {
   display: grid;
-  grid-template-columns: repeat(5, 1fr) auto repeat(2, 1fr);
+  grid-template-columns:
+    1fr 0.75fr
+    1fr 0.75fr
+    1fr 0.75fr
+    1fr 0.75fr
+    1fr
+    0.45fr
+    1fr 0.75fr 1fr;
   align-items: center;
   justify-items: center;
-  row-gap: 0.35rem;
+  row-gap: 0.34rem;
 }
 
 .plus-sign {
   font-weight: 800;
   font-size: 1rem;
   color: var(--text-muted);
-  padding: 0 0.2rem;
 }
 
 /* Row 1: Main & Euro Balls */
 .ball-main {
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 2.1rem;
+  height: 2.1rem;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: #ffffff;
 }
 
@@ -257,26 +263,22 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   background-color: #27293d;
   color: #c4b5fd;
   border: 1px solid #4c1d95;
 }
 
-/* Row 3 & Row 4: Between adjacent numbers */
-.between-cell {
-  transform: translateX(50%);
-}
-
+/* Row 3 & Row 4: Centered between adjacent numbers */
 .ball-adj-diff {
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
   background-color: #172554;
   color: #60a5fa;
@@ -284,13 +286,13 @@ body {
 }
 
 .ball-euro-diff {
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
   background-color: #3b2608;
   color: #fbbf24;
@@ -304,7 +306,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 800;
   background-color: #3a1f0d;
   color: #fb923c;
@@ -365,7 +367,7 @@ body {
 .tag-ip { background: #9333ea; }
 .tag-ii { background: #dc2626; }
 
-/* Matrix: Parity Legend & Digit Distance Groups */
+/* Matrix: 50 Numbers Panel, Parity Legend & Digit Distance Groups */
 .legend-header {
   display: flex;
   justify-content: space-between;
@@ -376,6 +378,28 @@ body {
 
 .legend-header h2 {
   margin: 0;
+}
+
+.numbers-50-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+}
+
+.num50-cell {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.45rem 0.25rem;
+  text-align: center;
+}
+
+.num50-freq {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .parity-legend-grid {
