@@ -23,19 +23,23 @@
     </div>
   </div>
 
+  <!-- Bara de filtrare sticky / atașată sub antet (activă în tab-ul Extrageri) -->
+  <div id="extrageri-sticky-bar" class="extrageri-sticky-bar is-visible">
+    <div class="extrageri-sticky-inner">
+      <div class="filter-bar">
+        <select id="year-filter" aria-label="Filtrează după an">
+          <option value="all">Toți anii</option>
+        </select>
+        <input id="number-filter" type="number" min="1" max="50" placeholder="Caută nr. (1-50)">
+        <button id="btn-reset-filter" type="button" class="secondary-btn">Reset</button>
+      </div>
+      <div id="filtered-info" class="filtered-info"></div>
+    </div>
+  </div>
+
   <main id="app-main">
     <!-- TAB 1: EXTRAGERI -->
     <section id="tab-extrageri" class="tab-view active">
-      <div class="sticky-filter-wrap">
-        <div class="filter-bar">
-          <select id="year-filter" aria-label="Filtrează după an">
-            <option value="all">Toți anii</option>
-          </select>
-          <input id="number-filter" type="number" min="1" max="50" placeholder="Caută nr. (1-50)">
-          <button id="btn-reset-filter" type="button" class="secondary-btn">Reset</button>
-        </div>
-        <div id="filtered-info" class="filtered-info"></div>
-      </div>
       <div id="draws-list" class="draws-list"></div>
     </section>
 
