@@ -1,6 +1,6 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v3';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v3';
-const STORAGE_KEY_THEME = 'ej_theme_v3';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v4';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v4';
+const STORAGE_KEY_THEME = 'ej_theme_v4';
 
 let allDraws = [];
 let filteredDraws = [];
@@ -8,6 +8,7 @@ let filteredDraws = [];
 document.addEventListener('DOMContentLoaded', () => {
   initUIControls();
   initTabs();
+  renderNumbers50Panel([]);
   renderParityLegend();
   renderDigitDistanceGroups();
   loadDraws();
@@ -147,7 +148,11 @@ function applyFilters() {
   });
 
   document.getElementById('filtered-info').textContent = `Afișate: ${filteredDraws.length} din ${allDraws.length} extrageri`;
+  document.getElementById('matrix-scope-label').textContent =
+    yearVal === 'all' ? `Toate (${filteredDraws.length})` : `Anul ${yearVal} (${filteredDraws.length})`;
+
   renderDrawsList(filteredDraws.slice(0, 120));
+  renderNumbers50Panel(filteredDraws);
 }
 
 function analyzeNumber(num) {
@@ -183,32 +188,49 @@ function buildDrawCardHTML(draw) {
   const lowCount = main.filter(n => n <= 25).length;
   const highCount = main.length - lowCount;
 
-  const row1Main = main.map((n, idx) =>
-    `<span class="ball-main ball-${mainInfo[idx].category}">${n}</span>`
-  ).join('');
-  const row1Euro = euro.map((n, idx) =>
-    `<span class="ball-main ball-${euroInfo[idx].category}">${n}</span>`
-  ).join('');
-
-  const row2Main = mainInfo.map(info =>
-    `<span class="ball-digit-diff">${info.digitDiff}</span>`
-  ).join('');
-  const row2Euro = euroInfo.map(info =>
-    `<span class="ball-digit-diff">${info.digitDiff}</span>`
-  ).join('');
-
-  const adjMain = [];
-  for (let i = 0; i < main.length - 1; i++) {
-    adjMain.push(`<span class="between-cell"><span class="ball-adj-diff">${Math.abs(main[i + 1] - main[i])}</span></span>`);
+  // Rândul 1: 5 numere principale + gap-uri + '+' + 2 numere Euro
+  const row1Cells = [];
+  for (let i = 0; i < 5; i++) {
+    row1Cells.push(`<span class="ball-main ball-${mainInfo[i].category}">${main[i]}</span>`);
+    if (i < 4) row1Cells.push('<span></span>');
   }
-  adjMain.push('<span></span>');
-  const adjEuro = `<span class="between-cell"><span class="ball-euro-diff">${Math.abs(euro[1] - euro[0])}</span></span><span></span>`;
+  row1Cells.push('<span class="plus-sign">+</span>');
+  row1Cells.push(`<span class="ball-main ball-${euroInfo[0].category}">${euro[0]}</span>`);
+  row1Cells.push('<span></span>');
+  row1Cells.push(`<span class="ball-main ball-${euroInfo[1].category}">${euro[1]}</span>`);
 
-  const edgeMain = [];
-  for (let i = 0; i < main.length - 1; i++) {
-    edgeMain.push(`<span class="between-cell"><span class="ball-edge-diff">${Math.abs(mainInfo[i].c2 - mainInfo[i + 1].c1)}</span></span>`);
+  // Rândul 2: Distanța |c1 - c2| sub fiecare număr
+  const row2Cells = [];
+  for (let i = 0; i < 5; i++) {
+    row2Cells.push(`<span class="ball-digit-diff">${mainInfo[i].digitDiff}</span>`);
+    if (i < 4) row2Cells.push('<span></span>');
   }
-  edgeMain.push('<span></span>');
+  row2Cells.push('<span></span>');
+  row2Cells.push(`<span class="ball-digit-diff">${euroInfo[0].digitDiff}</span>`);
+  row2Cells.push('<span></span>');
+  row2Cells.push(`<span class="ball-digit-diff">${euroInfo[1].digitDiff}</span>`);
+
+  // Rândul 3: 4 bile albastre centrate între numerele 5 + 1 bilă aurie centrată între cele 2 Euro
+  const row3Cells = [];
+  for (let i = 0; i < 4; i++) {
+    row3Cells.push('<span></span>');
+    row3Cells.push(`<span class="ball-adj-diff">${Math.abs(main[i + 1] - main[i])}</span>`);
+  }
+  row3Cells.push('<span></span>'); // sub nr 5
+  row3Cells.push('<span></span>'); // sub '+'
+  row3Cells.push('<span></span>'); // sub euro 1
+  row3Cells.push(`<span class="ball-euro-diff">${Math.abs(euro[1] - euro[0])}</span>`); // centrat între cele 2 Euro
+  row3Cells.push('<span></span>'); // sub euro 2
+
+  // Rândul 4: 4 bile portocalii centrate între numerele 5 (tranziție cifre marginale)
+  const row4Cells = [];
+  for (let i = 0; i < 4; i++) {
+    row4Cells.push('<span></span>');
+    row4Cells.push(`<span class="ball-edge-diff">${Math.abs(mainInfo[i].c2 - mainInfo[i + 1].c1)}</span>`);
+  }
+  for (let k = 0; k < 5; k++) {
+    row4Cells.push('<span></span>');
+  }
 
   return `
     <article class="draw-card">
@@ -227,21 +249,10 @@ function buildDrawCardHTML(draw) {
       </div>
 
       <div class="balls-matrix">
-        ${row1Main}
-        <span class="plus-sign">+</span>
-        ${row1Euro}
-
-        ${row2Main}
-        <span></span>
-        ${row2Euro}
-
-        ${adjMain.join('')}
-        <span></span>
-        ${adjEuro}
-
-        ${edgeMain.join('')}
-        <span></span>
-        <span></span><span></span>
+        ${row1Cells.join('')}
+        ${row2Cells.join('')}
+        ${row3Cells.join('')}
+        ${row4Cells.join('')}
       </div>
     </article>
   `;
@@ -260,6 +271,28 @@ function renderDemoCard() {
     euroNumbers: [2, 11]
   };
   document.getElementById('demo-card-container').innerHTML = buildDrawCardHTML(demoDraw);
+}
+
+function renderNumbers50Panel(draws) {
+  const container = document.getElementById('numbers-50-grid');
+  if (!container) return;
+
+  const freq = Array(51).fill(0);
+  draws.forEach(d => {
+    d.mainNumbers.forEach(n => { freq[n]++; });
+  });
+
+  let html = '';
+  for (let n = 1; n <= 50; n++) {
+    const { category } = analyzeNumber(n);
+    html += `
+      <div class="num50-cell">
+        <span class="ball-main ball-${category} sm-ball">${n}</span>
+        <span class="num50-freq">${freq[n]}×</span>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
 }
 
 function renderParityLegend() {
