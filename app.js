@@ -1,6 +1,6 @@
-const STORAGE_KEY_DRAWS = 'ej_draws_cache_v8';
-const STORAGE_KEY_ZOOM = 'ej_zoom_v8';
-const STORAGE_KEY_THEME = 'ej_theme_v8';
+const STORAGE_KEY_DRAWS = 'ej_draws_cache_v9';
+const STORAGE_KEY_ZOOM = 'ej_zoom_v9';
+const STORAGE_KEY_THEME = 'ej_theme_v9';
 
 let allDraws = [];
 let filteredDraws = [];
@@ -71,11 +71,44 @@ function initUIControls() {
 
 function applyZoom(isOn) {
   const btnZoom = document.getElementById('btn-zoom');
+  const metaViewport = document.getElementById('viewport-meta');
+
   document.body.classList.toggle('zoom-on', isOn);
   document.body.classList.toggle('zoom-off', !isOn);
   btnZoom.classList.toggle('active', isOn);
   btnZoom.textContent = isOn ? 'Zoom: ON' : 'Zoom: OFF';
+
+  if (metaViewport) {
+    if (isOn) {
+      metaViewport.setAttribute(
+        'content',
+        'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes'
+      );
+    } else {
+      metaViewport.setAttribute(
+        'content',
+        'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
+      );
+      window.scrollTo({ top: window.scrollY, left: 0, behavior: 'instant' });
+    }
+  }
 }
+
+document.addEventListener(
+  'touchstart',
+  function (e) {
+    if (!document.body.classList.contains('zoom-on') && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+
+document.addEventListener('gesturestart', function (e) {
+  if (!document.body.classList.contains('zoom-on')) {
+    e.preventDefault();
+  }
+});
 
 function applyTheme(theme) {
   const btnTheme = document.getElementById('btn-theme');
