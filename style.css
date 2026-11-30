@@ -132,7 +132,7 @@ body:not(.theme-light) .top-btn.active {
   font-weight: 600;
 }
 
-/* Secțiunea cu Reset atașată fix sub bara de sus la scroll */
+/* Secțiunea cu Reset & Filtre atașată fix sub bara de sus la scroll */
 .extrageri-sticky-bar {
   display: none;
   position: fixed;
@@ -158,7 +158,7 @@ body:not(.theme-light) .top-btn.active {
 
 .filter-bar {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.35rem;
   margin-bottom: 0.25rem;
   width: 100%;
 }
@@ -169,8 +169,12 @@ body:not(.theme-light) .top-btn.active {
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 0.42rem 0.5rem;
-  font-size: 0.82rem;
+  padding: 0.42rem 0.45rem;
+  font-size: 0.8rem;
+}
+
+.filter-bar select {
+  max-width: 6.2rem;
 }
 
 .filter-bar input {
@@ -178,9 +182,153 @@ body:not(.theme-light) .top-btn.active {
   min-width: 0;
 }
 
+.filter-trigger-btn.has-filters {
+  border-color: #0284c7;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+body:not(.theme-light) .filter-trigger-btn.has-filters {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
 .filtered-info {
   font-size: 0.73rem;
   color: var(--text-muted);
+}
+
+/* Dialog Filtre Avansate */
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.modal-close-btn {
+  background: var(--bg-surface-2);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 0.75rem 0.85rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.filter-group {
+  display: grid;
+  gap: 0.42rem;
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.6rem;
+}
+
+.filter-group-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 0.1rem;
+}
+
+.filter-group-title code {
+  background-color: var(--bg-surface);
+  color: #0284c7;
+  padding: 0.05rem 0.25rem;
+  border-radius: 4px;
+}
+
+body:not(.theme-light) .filter-group-title code {
+  color: #38bdf8;
+}
+
+.filter-rule-row {
+  display: grid;
+  grid-template-columns: 1fr 4.1rem 5.2rem;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rule-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.rule-label code {
+  background-color: var(--bg-surface);
+  color: #0284c7;
+  padding: 0.04rem 0.22rem;
+  border-radius: 4px;
+  font-size: 0.74rem;
+}
+
+body:not(.theme-light) .rule-label code {
+  color: #38bdf8;
+}
+
+.op-select,
+.val-input {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  padding: 0.34rem 0.4rem;
+  font-size: 0.8rem;
+  width: 100%;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
 }
 
 /* Container principal */
@@ -311,8 +459,13 @@ body:not(.theme-light) .pill-colors-count {
 
 .plus-sign {
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
+}
+
+/* Semnul + alb pe tema întunecată (dark) */
+body:not(.theme-light) .plus-sign {
+  color: #ffffff;
 }
 
 /* Row 1: Main & Euro Balls */
@@ -636,7 +789,7 @@ body:not(.theme-light) .dist-label {
   border-radius: 8px;
   padding: 0.45rem 0.75rem;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -646,9 +799,9 @@ body:not(.theme-light) .dist-label {
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 0.42rem 0.65rem;
+  padding: 0.42rem 0.6rem;
   font-weight: 600;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   cursor: pointer;
   white-space: nowrap;
 }
