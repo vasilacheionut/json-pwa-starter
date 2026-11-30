@@ -166,11 +166,12 @@
     <!-- TAB 2: GENERATOR -->
     <section id="tab-generator" class="tab-view">
       <div class="panel-card">
-        <h2>Generator Combinații</h2>
-        <p class="muted">Generează variante filtrabile pe echilibru Par/Impar.</p>
-        <div class="gen-controls">
-          <label>
-            Variante:
+        <h2>Generator Combinații &amp; Reducere</h2>
+        <p class="muted">Filtrează după tipare statistice frecvente și exclude combinațiile deja extrase în istoric.</p>
+
+        <div class="gen-grid">
+          <label class="gen-field">
+            <span>Variante:</span>
             <select id="gen-count">
               <option value="1">1</option>
               <option value="3">3</option>
@@ -178,16 +179,48 @@
               <option value="10">10</option>
             </select>
           </label>
-          <label>
-            Filtru P/I:
+
+          <label class="gen-field">
+            <span>Filtru P/I:</span>
             <select id="gen-pi-rule">
+              <option value="balanced" selected>Echilibrat (2P·3I / 3P·2I)</option>
+              <option value="2p3i">Doar 2P · 3I</option>
+              <option value="3p2i">Doar 3P · 2I</option>
               <option value="any">Orice P/I</option>
-              <option value="balanced" selected>Echilibrat (2P·3I sau 3P·2I)</option>
             </select>
           </label>
+
+          <label class="gen-field">
+            <span>Jumătăți (1–25 / 26–50):</span>
+            <select id="gen-half-rule">
+              <option value="balanced" selected>Echilibrat (2+3 / 3+2)</option>
+              <option value="any">Orice</option>
+            </select>
+          </label>
+
+          <label class="gen-field">
+            <span>Culori (X/4):</span>
+            <select id="gen-colors-rule">
+              <option value="any" selected>Orice</option>
+              <option value="2">2/4 (Galben)</option>
+              <option value="3">3/4 (Albastru)</option>
+              <option value="4">4/4 (Roșu)</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="gen-pool-label">
+          <span>Bază numere reducere (opțional, 1–50, separate prin virgulă):</span>
+          <input id="gen-pool-input" type="text" placeholder="ex: 8, 17, 23, 35, 48">
+        </label>
+
+        <div class="gen-actions">
           <button id="btn-generate" type="button" class="primary-btn">Generează</button>
+          <button id="btn-copy-generated" type="button" class="secondary-btn">Copiază</button>
+          <span id="gen-status" class="muted"></span>
         </div>
       </div>
+
       <div id="generated-list" class="draws-list"></div>
     </section>
 
