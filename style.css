@@ -9,6 +9,7 @@
   --accent-green: #22c55e;
   --zoom-scale: 1;
   --top-stack-height: 76px;
+  --filter-bar-height: 62px;
 }
 
 body.theme-light {
@@ -48,8 +49,12 @@ body {
 }
 
 body {
-  padding-top: var(--top-stack-height);
+  padding-top: calc(var(--top-stack-height) + var(--filter-bar-height));
   padding-bottom: 4.5rem;
+}
+
+body.no-extrageri-bar {
+  padding-top: var(--top-stack-height);
 }
 
 /* Bara de sus fixă (topbar + summary-bar) */
@@ -61,7 +66,6 @@ body {
   width: 100vw;
   z-index: 45;
   background-color: var(--bg-surface);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
 .topbar {
@@ -126,6 +130,57 @@ body:not(.theme-light) .top-btn.active {
   font-weight: 600;
 }
 
+/* Secțiunea cu Reset atașată fix sub bara de sus la scroll */
+.extrageri-sticky-bar {
+  display: none;
+  position: fixed;
+  top: var(--top-stack-height);
+  left: 0;
+  right: 0;
+  width: 100vw;
+  z-index: 40;
+  background-color: var(--bg-page);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.extrageri-sticky-bar.is-visible {
+  display: block;
+}
+
+.extrageri-sticky-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0.4rem 0.65rem 0.35rem 0.65rem;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+  width: 100%;
+}
+
+.filter-bar select,
+.filter-bar input {
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.42rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.filter-bar input {
+  flex: 1;
+  min-width: 0;
+}
+
+.filtered-info {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
 /* Container principal scalabil prin Zoom ON / OFF */
 #app-main {
   width: 100%;
@@ -143,44 +198,6 @@ body:not(.theme-light) .top-btn.active {
 
 .tab-view.active {
   display: block;
-}
-
-/* Secțiunea cu Reset sticky sub bara de sus */
-.sticky-filter-wrap {
-  position: sticky;
-  top: var(--top-stack-height);
-  z-index: 35;
-  background-color: var(--bg-page);
-  padding: 0.45rem 0 0.35rem 0;
-  margin-bottom: 0.25rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.filter-bar {
-  display: flex;
-  gap: 0.45rem;
-  margin-bottom: 0.35rem;
-  width: 100%;
-}
-
-.filter-bar select,
-.filter-bar input {
-  background-color: var(--bg-surface);
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.45rem 0.55rem;
-  font-size: 0.85rem;
-}
-
-.filter-bar input {
-  flex: 1;
-  min-width: 0;
-}
-
-.filtered-info {
-  font-size: 0.76rem;
-  color: var(--text-muted);
 }
 
 .draws-list {
@@ -459,7 +476,7 @@ body:not(.theme-light) .panel-card code {
 .tag-ip { background: #9333ea; }
 .tag-ii { background: #dc2626; }
 
-/* Matrix: 50 Numbers Panel, Parity Legend & Digit Distance Groups */
+/* Matrix: 10 coloane x 5 linii (50 Numere) */
 .legend-header {
   display: flex;
   justify-content: space-between;
@@ -474,24 +491,33 @@ body:not(.theme-light) .panel-card code {
 
 .numbers-50-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.4rem;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.22rem;
+  width: 100%;
 }
 
 .num50-cell {
   background-color: var(--bg-surface-2);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.4rem 0.2rem;
+  border-radius: 6px;
+  padding: 0.3rem 0.05rem;
   text-align: center;
+  min-width: 0;
+}
+
+.num50-ball {
+  width: 1.45rem;
+  height: 1.45rem;
+  font-size: 0.68rem;
 }
 
 .num50-freq {
   display: block;
-  margin-top: 0.18rem;
-  font-size: 0.7rem;
+  margin-top: 0.14rem;
+  font-size: 0.58rem;
   font-weight: 700;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .parity-legend-grid {
@@ -582,9 +608,11 @@ body:not(.theme-light) .dist-label {
   color: #fff;
   border: none;
   border-radius: 8px;
-  padding: 0.48rem 0.85rem;
+  padding: 0.45rem 0.75rem;
   font-weight: 700;
+  font-size: 0.82rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .secondary-btn {
@@ -592,9 +620,11 @@ body:not(.theme-light) .dist-label {
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 0.48rem 0.7rem;
+  padding: 0.42rem 0.65rem;
   font-weight: 600;
+  font-size: 0.82rem;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .file-upload-label {
