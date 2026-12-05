@@ -2,6 +2,36 @@
   "draws": [
     {
       "year": 2026,
+      "date": "04.12.2026",
+      "mainNumbers": [
+        16,
+        22,
+        23,
+        42,
+        49
+      ],
+      "euroNumbers": [
+        1,
+        5
+      ]
+    },
+    {
+      "year": 2026,
+      "date": "01.12.2026",
+      "mainNumbers": [
+        18,
+        23,
+        25,
+        37,
+        39
+      ],
+      "euroNumbers": [
+        2,
+        10
+      ]
+    },
+    {
+      "year": 2026,
       "date": "27.11.2026",
       "mainNumbers": [
         20,
