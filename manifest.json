@@ -1,6 +1,6 @@
 {
   "name": "Eurojackpot PWA",
-  "short_name": "Eurojackpot",
+  "short_name": "Eurojackpot PWA",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b1220",
